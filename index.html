@@ -92,6 +92,23 @@ h1{display:inline-block;font-family:'Press Start 2P';font-size:clamp(30px,7vw,72
 .how div{border-left:4px solid var(--line);padding:4px 0 4px 14px;color:var(--mute);line-height:1.4}
 .how b{display:block;font-family:'Press Start 2P';font-size:10px;color:var(--ink);margin-bottom:8px;line-height:1.5}
 
+.alevel{margin-top:40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:center;text-decoration:none;color:var(--ink);
+  background:linear-gradient(135deg,#141729 0%,#1b1530 100%);border:2px solid #ffc83a;box-shadow:0 6px 0 #5a4210,0 0 40px rgba(255,200,58,.12);padding:26px 28px;transition:transform .12s ease,box-shadow .12s ease}
+.alevel:hover,.alevel:focus-visible{transform:translateY(-4px);box-shadow:0 10px 0 #5a4210,0 0 56px rgba(255,200,58,.22);outline:none}
+.alevel .eyebrow{font-family:'Press Start 2P';font-size:10px;letter-spacing:1px;color:#ffc83a;line-height:1.6}
+.alevel h2{margin-top:12px;font-family:'Press Start 2P';font-size:clamp(20px,3vw,32px);line-height:1.2;color:#fff}
+.alevel p{margin-top:12px;color:var(--mute);font-size:18px;line-height:1.4}
+.alevel p b{color:var(--ink)}
+.alevel .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.alevel .chips span{font-size:13px;border:2px solid #3a3266;padding:3px 8px;color:var(--mute)}
+.alevel .go{display:inline-block;margin-top:18px;font-family:'Press Start 2P';font-size:12px;padding:14px 18px;background:#ffc83a;color:#2a1d00;border:2px solid #ffe49a;box-shadow:0 4px 0 #8a6510}
+.alevel .shot{position:relative;border:2px solid #3a3266;background:#0b0d16;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.alevel .shot:before{content:"";display:block;height:18px;border-bottom:2px solid #2a2f48;background:
+  radial-gradient(circle at 10px 8px,#ff5a4f 3px,transparent 4px),radial-gradient(circle at 22px 8px,#ffc83a 3px,transparent 4px),radial-gradient(circle at 34px 8px,#52e07c 3px,transparent 4px),#121524}
+.alevel .shot img{display:block;width:100%;height:auto;max-width:100%}
+.alevel .shot .url{position:absolute;top:2px;left:50px;font-size:11px;color:#8f94b3;line-height:14px}
+@media (max-width:900px){ .alevel{grid-template-columns:1fr;padding:20px} }
+
 footer{margin-top:40px;padding-top:18px;border-top:2px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:14px}
 footer a{color:#ffe066}
 
@@ -163,9 +180,20 @@ footer a{color:#ffe066}
     <div><b>3. PLAY TOGETHER</b>Make a room, share the code, and pass the danger round before it blows. Last one standing wins.</div>
   </section>
 
+  <a class="alevel" href="https://sikmisk.github.io/Excited-State/" aria-label="Play Excited State, the A Level Chemistry game">
+    <div>
+      <div class="eyebrow">DOING A LEVEL CHEMISTRY?</div>
+      <h2>EXCITED STATE</h2>
+      <p>The A Level version for AQA Chemistry (7405). <b>Find the answer nobody else thinks of</b> and push your electron through the shells to ionisation.</p>
+      <div class="chips"><span>Daily reaction</span><span>Practice by unit</span><span>Play with friends</span></div>
+      <span class="go">PLAY EXCITED STATE ▶</span>
+    </div>
+    <div class="shot"><span class="url">sikmisk.github.io/Excited-State</span><img src="assets/excited-state.jpg" alt="Excited State home screen: Find the answer nobody else thinks of" width="1600" height="825" loading="lazy"></div>
+  </a>
+
   <footer>
     <span>Made for AQA GCSE Biology, Chemistry, Physics and Combined Science (Trilogy). © 2026 Sikmisk Labs. All rights reserved.</span>
-    <span>Doing A Level Chemistry? <a href="https://sikmisk.github.io/Excited-State/">Play Excited State ▶</a></span>
+    <span>Also by Sikmisk Labs: <a href="https://sikmisk.github.io/Excited-State/">Excited State</a> (A Level Chemistry)</span>
   </footer>
 </div>
 
