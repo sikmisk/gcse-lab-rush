@@ -17,6 +17,6 @@
 // but are often blocked on school networks.
 // =====================================================================
 window.KRILLIAN_CONFIG = {
-  supabaseUrl: "",      // looks like "https://abcdefghijkl.supabase.co"
-  supabaseAnonKey: "",  // a long string starting "eyJ..." or "sb_publishable_..."
+  supabaseUrl: "https://ogocwdkcyhmscbrkcvey.supabase.co",    // looks like "https://abcdefghijkl.supabase.co"
+  supabaseAnonKey: "sb_publishable_MoktjcnvaCcIBSIW6VNO9A_WPghLNOW",  // a long string starting "eyJ..." or "sb_publishable_..."
 };
