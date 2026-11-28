@@ -138,3 +138,7 @@ If it still says **peer-to-peer**, the page you're looking at is an old copy: wa
 - Supabase channels are named `krillian:<game-prefix><CODE>`. The host tracks presence key `host`; players use random ids. Fast messages (`heat`, `typing`) are throttled to save quota.
 - Progress is stored in `localStorage` under `ft.v1`, `ev.v1` and `esc.v1`. The landing page reads these to show streaks, and the games share the player's name.
 - Question banks live in each game's `questions.js` (see the comment at the top of each file for the format).
+
+# Licence
+
+© 2026 Shehroze. All rights reserved. This is not open source: the code, questions and artwork may not be copied, reused or redistributed without permission. See [LICENSE](LICENSE).
