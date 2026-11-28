@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flame Test</title>
+<meta name="description" content="GCSE AQA Chemistry quiz game. Type any right answer: the rarer it is, the brighter it burns.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#0b0a14; --bg1:#15122a; --panel:#1c1835; --panel2:#241f44; --line:#3a3266;
+  --ink:#f3ecff; --mute:#9d93c7; --bad:#ff6b81;
+  --na:#ffa21f; --ca:#ff5a2e; --li:#e8173d; --k:#c58cff; --cu:#2fe39a; --blue:#6ec6ff; color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg0:#0b0a14; --bg1:#15122a; } }
+:root[data-theme="dark"]{ --bg0:#0b0a14; --bg1:#15122a; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:'Pixelify Sans',monospace;color:var(--ink);background-color:var(--bg0);
+  background-image:
+   radial-gradient(ellipse 600px 420px at 25% 60%, rgba(47,227,154,.14), transparent 70%),
+   radial-gradient(ellipse 900px 500px at 80% -10%, rgba(197,140,255,.10), transparent 70%),
+   linear-gradient(180deg,var(--bg1),var(--bg0));
+  background-attachment:fixed;font-size:17px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.03) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.03) 2px,transparent 2px);
+  background-size:48px 48px}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+.px{font-family:'Press Start 2P',monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+canvas{image-rendering:pixelated}
+.hidden{display:none!important}
+.mute{color:var(--mute)}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,3vw,40px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:1px;cursor:pointer}
+.brand .dot{width:14px;height:14px;background:var(--cu);box-shadow:0 0 12px var(--cu)}
+.brand small{color:var(--mute);font-size:9px}
+.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--panel);border:2px solid var(--line);padding:7px 12px;font-size:15px;display:flex;gap:8px;align-items:center}
+.chip b{color:var(--na)}
+.avatar{width:40px;height:40px;background:var(--panel2);border:2px solid var(--k);display:grid;place-items:center;font-size:11px}
+
+/* home */
+.wrap{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:28px;padding:0 clamp(16px,3vw,40px) 70px;flex:1}
+h1.title{font-family:'Press Start 2P';font-size:clamp(40px,5.2vw,64px);line-height:1.05;margin-top:8px;
+  background:linear-gradient(180deg,#fff 0%,#ffe7b0 35%,var(--na) 60%,var(--ca) 85%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #4a1408) drop-shadow(0 0 24px rgba(255,120,40,.35))}
+.sub{margin-top:14px;font-size:19px;color:var(--mute)}
+.sub b{color:var(--ink)}
+.stage{position:relative;height:330px;margin-top:6px}
+.stage canvas{position:absolute;left:50%;transform:translateX(-50%);top:0}
+.callout{position:absolute;background:var(--panel);border:2px solid var(--line);padding:10px 12px;font-size:15px;line-height:1.3;width:200px}
+.callout .q{color:var(--mute);font-size:13px}
+.callout .a{font-size:18px;margin-top:4px}
+.tag{display:inline-block;margin-top:6px;font-family:'Press Start 2P';font-size:8px;padding:5px 6px;color:#05170f;background:var(--cu)}
+.legend{background:rgba(28,24,53,.85);border:2px solid var(--line);padding:14px 16px}
+.legend h3,.seg label,.h3{font-family:'Press Start 2P';font-size:9px;color:var(--mute);letter-spacing:1px;line-height:1.7}
+.legend h3{margin-bottom:12px}
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tier{text-align:center;font-size:14px}
+.tier canvas{display:block;margin:0 auto 6px}
+.tier .el{font-family:'Press Start 2P';font-size:8px;margin-bottom:4px}
+.tier .pts{color:var(--mute);font-size:13px}
+.right{display:flex;flex-direction:column;gap:16px;padding-top:6px;min-width:0}
+.sel{display:flex;gap:16px;flex-wrap:wrap}
+.seg{flex:1 1 260px;background:var(--panel);border:2px solid var(--line);padding:10px 12px}
+.seg label{display:block;margin-bottom:8px}
+.opts{display:flex;gap:6px}
+.opt{flex:1;text-align:center;padding:8px 4px;font-size:15px;border:2px solid var(--line);background:var(--bg1);color:var(--mute)}
+.opt:hover{color:var(--ink)}
+.opt.on{background:var(--na);border-color:#ffd18a;color:#2a1300;font-weight:700;box-shadow:0 3px 0 #9a5200}
+.paper .opt.on{background:var(--k);border-color:#e6cdff;color:#1d0b33;box-shadow:0 3px 0 #6a3fa0}
+.card{display:flex;flex-direction:column;position:relative;background:var(--panel);border:2px solid var(--line);padding:18px 20px;box-shadow:0 6px 0 #0a0815;min-width:0}
+.card h2{font-family:'Press Start 2P';font-size:15px;display:flex;align-items:center;gap:10px;line-height:1.4}
+.card p{color:var(--mute);font-size:16px;margin-top:8px}
+.btn{display:inline-block;font-family:'Press Start 2P';font-size:11px;padding:12px 16px;border:2px solid;cursor:pointer;line-height:1.3;text-align:center}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.orange{background:var(--na);color:#2a1300;border-color:#ffd18a;box-shadow:0 4px 0 #9a5200}
+.btn.red{background:var(--li);color:#fff;border-color:#ff7d93;box-shadow:0 4px 0 #6d0a1c}
+.btn.green{background:var(--cu);color:#05170f;border-color:#a4ffd9;box-shadow:0 4px 0 #0f6e48}
+.btn.purple{background:var(--k);color:#1d0b33;border-color:#e6cdff;box-shadow:0 4px 0 #6a3fa0}
+.btn.ghost{background:var(--bg1);color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 #0a0815}
+.daily{border-color:#7a4a12;background:linear-gradient(135deg,#2a1c14,#1c1835 60%)}
+.daily .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;gap:12px;flex-wrap:wrap}
+.timer{font-family:'Press Start 2P';font-size:9px;color:var(--na);margin-left:auto}
+.streak{display:flex;gap:4px;margin-top:8px}
+.streak i{width:22px;height:22px;background:var(--bg1);border:2px solid var(--line);display:block}
+.streak i.lit{background:var(--na);border-color:#ffd18a;box-shadow:0 0 8px rgba(255,162,31,.6)}
+.streak i.today{outline:2px dashed var(--mute);outline-offset:1px}
+.duo{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;flex:1}
+.mp{border-color:#5a2033;background:linear-gradient(160deg,#2a1424,#1c1835 70%)}
+.codebox{display:flex;gap:8px;margin-top:12px}
+.codein{flex:1;min-width:0;background:var(--bg0);border:2px solid var(--line);color:var(--ink);font-family:'Press Start 2P';font-size:12px;padding:10px;letter-spacing:4px;text-transform:uppercase}
+.link{color:var(--li);border-bottom:2px solid;cursor:pointer}
+#potato{display:block;margin:4px auto 0;max-width:100%}
+.prac{border-color:#1d5a44;background:linear-gradient(160deg,#10261f,#1c1835 70%)}
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.topics span{font-size:14px;padding:5px 8px;border:2px solid var(--line);background:var(--bg1)}
+.topics span.hot{border-color:var(--cu);color:var(--cu)}
+.mini{display:flex;align-items:center;gap:8px;margin:auto 0 16px;font-size:13px;color:var(--mute)}
+.bar{flex:1;height:10px;background:var(--bg1);border:2px solid var(--line);position:relative}
+.bar i{position:absolute;inset:0;width:var(--w,0%);background:var(--cu)}
+.ticker{position:fixed;left:0;right:0;bottom:0;min-height:44px;background:rgba(10,8,20,.94);border-top:2px solid var(--line);display:flex;align-items:center;gap:28px;padding:0 clamp(16px,3vw,40px);font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;z-index:5}
+.ticker b{color:var(--ink)}
+.ticker .lbl{font-family:'Press Start 2P';font-size:9px;color:var(--k);flex:none;position:relative;z-index:2;background:#0a0814;padding:16px 14px 16px 0;box-shadow:14px 0 14px #0a0814}
+.ticker .roll{display:flex;gap:28px;animation:roll 60s linear infinite}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* play */
+.playwrap{flex:1;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;padding:0 clamp(16px,3vw,40px) 40px;max-width:1240px;margin:0 auto;width:100%}
+.side{display:flex;flex-direction:column;gap:14px;align-items:center}
+.side canvas{max-width:100%}
+.hud{display:flex;justify-content:space-between;width:100%;gap:8px}
+.hud .chip{flex:1;justify-content:center;font-size:14px}
+.pips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pips i{width:26px;height:26px;border:2px solid var(--line);background:var(--bg1);display:block}
+.pips i.cur{border-color:var(--ink)}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qmeta span{font-family:'Press Start 2P';font-size:8px;padding:6px 8px;border:2px solid var(--line);background:var(--bg1);color:var(--mute)}
+.prompt{font-family:'Press Start 2P';font-size:clamp(18px,2.4vw,28px);line-height:1.45}
+.tbar{height:16px;background:var(--bg1);border:2px solid var(--line);position:relative;overflow:hidden}
+.tbar i{position:absolute;left:0;top:0;bottom:0;background:var(--na);width:100%}
+.tbar.low i{background:var(--li)}
+.answerrow{display:flex;gap:10px}
+.answer{flex:1;min-width:0;background:var(--bg0);border:2px solid var(--line);color:var(--ink);font-size:24px;padding:14px 16px;outline:none}
+.answer:focus{border-color:var(--na);box-shadow:0 0 0 2px rgba(255,162,31,.25)}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.flash{min-height:26px;font-size:17px}
+.found{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:15px;padding:5px 9px;border:2px solid var(--line);background:var(--bg1);display:inline-flex;gap:6px;align-items:center}
+.pill i{width:10px;height:10px;display:inline-block}
+.reveal{background:var(--panel);border:2px solid var(--line);box-shadow:0 6px 0 #0a0815}
+.reveal .you{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.reveal .you .big{font-family:'Press Start 2P';font-size:14px;line-height:1.5}
+.alist{list-style:none;max-height:min(52vh,460px);overflow:auto}
+.alist li{display:grid;grid-template-columns:14px minmax(110px,190px) 52px 1fr;gap:12px;align-items:baseline;padding:9px 18px;border-bottom:1px solid rgba(58,50,102,.6);font-size:16px}
+.alist li .sw{width:14px;height:14px;align-self:center}
+.alist li .nm{font-weight:700}
+.alist li .pc{color:var(--mute);font-size:14px;text-align:right}
+.alist li .fc{color:var(--mute);font-size:15px}
+.alist li.mine{background:rgba(255,255,255,.07)}
+.alist li.mine .nm:after{content:" ← you";color:var(--ink);font-weight:400;font-size:13px}
+.note{padding:12px 18px;font-size:15px;color:var(--mute)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tierbadge{font-family:'Press Start 2P';font-size:9px;padding:6px 8px;color:#120d22}
+
+/* summary + practice picker */
+.panel{max-width:860px;margin:0 auto;width:100%;padding:0 clamp(16px,3vw,40px) 60px;display:flex;flex-direction:column;gap:18px}
+.scorebig{font-family:'Press Start 2P';font-size:clamp(28px,5vw,48px);color:var(--na)}
+.sharebox{background:var(--bg0);border:2px solid var(--line);padding:14px;font-size:18px;white-space:pre-wrap;line-height:1.5}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tbtn{background:var(--panel);border:2px solid var(--line);padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 #0a0815}
+.tbtn:hover{border-color:var(--cu)}
+.tbtn b{font-size:17px}
+.tbtn small{color:var(--mute);font-size:13px}
+.switch{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--mute);cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--na)}
+
+/* hot tube */
+.ht{max-width:1200px;margin:0 auto;width:100%;padding:0 clamp(16px,3vw,40px) 40px;display:flex;flex-direction:column;gap:16px;flex:1}
+.lobby{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.field input{background:var(--bg0);border:2px solid var(--line);color:var(--ink);padding:10px 12px;font-size:18px}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.plist div{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg1);border:2px solid var(--line);font-size:17px}
+.plist .sw{width:14px;height:14px}
+.roomcode{font-family:'Press Start 2P';font-size:clamp(22px,4vw,34px);letter-spacing:6px;color:var(--li)}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:20px;align-items:start}
+.ringwrap{position:relative;width:100%;aspect-ratio:1/0.82;max-height:70vh;background:rgba(10,8,20,.4);border:2px solid var(--line)}
+.ringwrap canvas#tube{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:120px;text-align:center;transition:filter .2s}
+.seat canvas{display:block}
+.seat .nm{font-size:15px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .hearts{font-size:13px;letter-spacing:2px}
+.seat.holder .nm{color:#ffe066}
+.seat.holder:before{content:"▼";position:absolute;top:-22px;color:#ffe066;font-size:16px;animation:bob .6s infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.seat.out{filter:grayscale(1) brightness(.5)}
+.seat .typing{position:absolute;top:100%;margin-top:4px;background:var(--panel);border:2px solid var(--line);padding:3px 7px;font-size:14px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.htside{display:flex;flex-direction:column;gap:12px}
+.htprompt{font-family:'Press Start 2P';font-size:15px;line-height:1.5}
+.used{display:flex;flex-wrap:wrap;gap:5px;max-height:220px;overflow:auto}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--panel2);border:2px solid var(--line);padding:10px 16px;font-size:17px;z-index:20;box-shadow:0 6px 0 #0a0815;max-width:90vw;text-align:center}
+.boil{animation:boilshake .5s}
+@keyframes boilshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-4px,2px)}}
+
+@media (max-width: 1020px){
+  .wrap{grid-template-columns:1fr}
+  .stage{height:280px}
+  .callout{display:none}
+  .arena{grid-template-columns:1fr}
+}
+@media (max-width: 720px){
+  .duo,.lobby{grid-template-columns:1fr}
+  .playwrap{grid-template-columns:1fr;gap:12px}
+  .side{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .side{flex-wrap:nowrap;align-items:center;gap:10px}
+  .side canvas{width:76px;height:auto;flex:none}
+  .hud{flex-direction:column;width:auto;flex:1}
+  .pips{flex:none;max-width:120px}
+  .pips i{width:18px;height:18px}
+  .brand small{display:none}
+  .top{padding:12px 16px;gap:8px}
+  .chip{padding:5px 8px;font-size:13px}
+  .avatar{width:34px;height:34px}
+  .alist li{grid-template-columns:14px 1fr 46px;}
+  .alist li .fc{grid-column:2 / 4;font-size:14px}
+  .tiers{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tier canvas{width:48px;height:auto}
+  .tier .pts{font-size:11px}
+  .answer{font-size:20px}
+  .seat{width:84px}.seat canvas{width:42px;height:auto}.seat .nm{font-size:13px;max-width:84px}
+  .ticker{display:none}
+}
+.home-link{text-decoration:none;color:var(--ink)}
+.home-link:hover{border-color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand px" data-go="home"><span class="dot"></span>FLAME TEST <small>GCSE CHEMISTRY · AQA</small></div>
+    <div class="nav">
+      <a class="chip home-link" href="../" title="Back to all GCSE Krillian games">◀ All subjects</a>
+      <div class="chip">🔥 Streak <b id="streakN">0</b></div>
+      <div class="chip">Best rarity <b id="bestR" style="color:var(--mute)">none yet</b></div>
+      <button class="avatar px" id="avatar" title="Change your name">?</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main id="home" class="wrap">
+    <section class="hero">
+      <h1 class="title">FLAME<br>TEST</h1>
+      <div class="sub">Type any right answer. <b>The rarer it is, the brighter it burns.</b></div>
+      <div class="stage">
+        <canvas id="heroBurner" width="300" height="330"></canvas>
+        <div class="callout" style="left:0;top:40px"><div class="q">Name a halogen</div><div class="a">"astatine"</div><span class="tag" style="background:var(--k);color:#1d0b33">POTASSIUM · 4%</span></div>
+        <div class="callout" style="right:0;top:150px"><div class="q">Name a halogen</div><div class="a">"chlorine"</div><span class="tag" style="background:var(--na);color:#2a1300">SODIUM · 45%</span></div>
+      </div>
+      <div class="legend"><h3>RARITY = FLAME COLOUR</h3><div class="tiers" id="tiers"></div></div>
+    </section>
+
+    <section class="right">
+      <div class="sel">
+        <div class="seg"><label>TRACK</label>
+          <div class="opts track" id="trackOpts">
+            <button class="opt" data-track="S">Separate</button><button class="opt" data-track="H">Combined H</button><button class="opt" data-track="F">Combined F</button>
+          </div></div>
+        <div class="seg paper" style="flex:1 1 220px"><label>PAPER</label>
+          <div class="opts" id="paperOpts">
+            <button class="opt" data-paper="1">Paper 1</button><button class="opt" data-paper="2">Paper 2</button><button class="opt" data-paper="M">Mixed</button>
+          </div></div>
+      </div>
+
+      <div class="card daily">
+        <h2>☀ DAILY ROUND <span class="timer" id="dailyTimer"></span></h2>
+        <p id="dailyText">7 prompts, 30 seconds each, same for everyone today.</p>
+        <div class="row">
+          <div><div style="font-size:13px;color:var(--mute)">This week</div><div class="streak" id="week"></div></div>
+          <button class="btn orange" id="dailyBtn">LIGHT IT ▶</button>
+        </div>
+      </div>
+
+      <div class="duo">
+        <div class="card mp">
+          <h2>⚗ HOT TUBE</h2>
+          <p>Pass the test tube before it boils over. Rare answers win a life.</p>
+          <canvas id="potato" width="320" height="210"></canvas>
+          <div class="codebox"><input class="codein" id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false"><button class="btn red" id="joinBtn">JOIN</button></div>
+          <div style="margin-top:10px;font-size:14px;color:var(--mute)">or <span class="link" id="createBtn">create a room</span> · 2 to 8 players</div>
+        </div>
+        <div class="card prac">
+          <h2>🧪 PRACTICE</h2>
+          <p>Pick a topic or a whole paper. No timer, no pressure.</p>
+          <div class="topics" id="topicChips"></div>
+          <div class="mini">Mastery <div class="bar"><i id="masteryBar"></i></div> <span id="masteryPct">0%</span></div>
+          <button class="btn green" id="pracBtn" style="align-self:flex-start">PICK TOPIC ▶</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRACTICE PICKER -->
+  <main id="picker" class="panel hidden">
+    <div class="actions" style="justify-content:space-between">
+      <h2 class="px" style="font-size:16px">🧪 PRACTICE · <span id="pickTrack"></span></h2>
+      <button class="btn ghost" data-go="home">◀ BACK</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="pracTimer"> Use the 30 second timer</label>
+    <div class="h3">WHOLE PAPER</div>
+    <div class="tgrid" id="paperBtns"></div>
+    <div class="h3">BY TOPIC</div>
+    <div class="tgrid" id="topicBtns"></div>
+  </main>
+
+  <!-- PLAY -->
+  <main id="play" class="playwrap hidden">
+    <aside class="side">
+      <canvas id="playBurner" width="240" height="280"></canvas>
+      <div class="hud"><div class="chip">Q <b id="qNum">1/7</b></div><div class="chip">Score <b id="score">0</b></div></div>
+      <div class="pips" id="pips"></div>
+    </aside>
+    <section class="main">
+      <div class="qmeta" id="qmeta"></div>
+      <div class="prompt" id="prompt"></div>
+      <div id="askArea">
+        <div class="tbar" id="tbar"><i></i></div>
+        <div class="answerrow" style="margin-top:14px">
+          <input class="answer" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer, then Enter">
+          <button class="btn orange" id="submitBtn">GO</button>
+        </div>
+        <div class="flash" id="flash" style="margin-top:10px"></div>
+        <div class="found" id="foundList"></div>
+        <div class="actions" style="margin-top:10px" id="pracActions">
+          <button class="btn ghost" id="revealBtn">REVEAL ANSWERS</button>
+        </div>
+      </div>
+      <div id="revealArea" class="reveal hidden">
+        <div class="you" id="youLine"></div>
+        <ul class="alist" id="alist"></ul>
+        <div class="note" id="qnote"></div>
+      </div>
+      <div class="actions" id="nextRow">
+        <button class="btn orange hidden" id="nextBtn">NEXT ▶</button>
+        <button class="btn ghost" id="quitBtn">QUIT</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SUMMARY -->
+  <main id="summary" class="panel hidden">
+    <h2 class="px" style="font-size:16px" id="sumTitle">ROUND COMPLETE</h2>
+    <div class="scorebig" id="sumScore">0</div>
+    <div class="mute" id="sumSub"></div>
+    <div class="sharebox" id="shareBox"></div>
+    <div class="actions">
+      <button class="btn orange" id="copyBtn">COPY RESULT</button>
+      <button class="btn green" id="againBtn">PLAY AGAIN</button>
+      <button class="btn ghost" data-go="home">HOME</button>
+    </div>
+  </main>
+
+  <!-- HOT TUBE -->
+  <main id="hot" class="ht hidden">
+    <div class="actions" style="justify-content:space-between">
+      <h2 class="px" style="font-size:16px">⚗ HOT TUBE</h2>
+      <button class="btn ghost" id="leaveBtn">◀ LEAVE</button>
+    </div>
+    <div id="htLobby" class="lobby">
+      <div class="card mp">
+        <h2>ROOM</h2>
+        <div style="margin-top:10px" class="mute">Share this code with your friends:</div>
+        <div class="roomcode" id="roomCode">-----</div>
+        <div class="mute" id="netStatus" style="margin-top:6px;font-size:14px"></div>
+        <div class="plist" id="lobbyPlayers"></div>
+      </div>
+      <div class="card">
+        <h2>SETTINGS</h2>
+        <div id="hostSettings">
+          <div class="field"><span class="h3">TRACK</span><div class="opts" id="htTrack"><button class="opt" data-track="S">Separate</button><button class="opt" data-track="H">Comb. H</button><button class="opt" data-track="F">Comb. F</button></div></div>
+          <div class="field paper"><span class="h3">PAPER</span><div class="opts" id="htPaper"><button class="opt" data-paper="1">Paper 1</button><button class="opt" data-paper="2">Paper 2</button><button class="opt" data-paper="M">Mixed</button></div></div>
+          <div class="field"><span class="h3">LIVES</span><div class="opts" id="htLives"><button class="opt" data-lives="2">2</button><button class="opt" data-lives="3">3</button><button class="opt" data-lives="4">4</button></div></div>
+        </div>
+        <p id="settingsText"></p>
+        <p style="font-size:15px">How it works: the tube heats up over a hidden fuse. If it's in front of you, type any right answer to pass it on. Wrong answers just waste time, and no repeats. If it boils over on you, you lose a heart. An Epic or Legendary answer wins a heart back.</p>
+        <div class="actions" style="margin-top:14px"><button class="btn red" id="startBtn">START ▶</button><span class="mute" id="startHint" style="font-size:14px"></span></div>
+      </div>
+    </div>
+    <div id="htGame" class="arena hidden">
+      <div class="ringwrap" id="ring"><canvas id="tube" width="200" height="300"></canvas></div>
+      <div class="htside">
+        <div class="card">
+          <div class="h3" id="htTopic"></div>
+          <div class="htprompt" id="htPrompt" style="margin-top:10px"></div>
+        </div>
+        <div class="answerrow">
+          <input class="answer" id="htAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wait for the tube…">
+          <button class="btn red" id="htGo">PASS</button>
+        </div>
+        <div class="flash" id="htFlash"></div>
+        <div class="h3">ALREADY USED</div>
+        <div class="used" id="htUsed"></div>
+        <div id="htOver" class="card hidden">
+          <h2 id="htWinner"></h2>
+          <div class="actions" style="margin-top:12px"><button class="btn red" id="rematchBtn">REMATCH</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="ticker" id="ticker"><span class="lbl">DID YOU KNOW</span><div class="roll" id="tickRoll"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../shared/config.js"></script>
+<script src="../shared/net.js"></script>
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

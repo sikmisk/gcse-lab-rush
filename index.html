@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GCSE Krillian</title>
+<meta name="description" content="Three GCSE AQA science quiz games: Flame Test (Chemistry), Evolution (Biology) and Escape Velocity (Physics). Type any right answer: the rarer it is, the more it scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#07060f; --bg1:#120f26; --panel:#19152f; --line:#342d5c; --ink:#f3ecff; --mute:#9d93c7;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg0:#07060f; --bg1:#120f26; } }
+:root[data-theme="dark"]{ --bg0:#07060f; --bg1:#120f26; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:'Pixelify Sans',monospace;color:var(--ink);background-color:var(--bg0);
+  background-image:
+   radial-gradient(ellipse 520px 380px at 15% 85%, rgba(255,162,31,.12), transparent 70%),
+   radial-gradient(ellipse 520px 380px at 50% 100%, rgba(31,199,193,.10), transparent 70%),
+   radial-gradient(ellipse 520px 380px at 85% 85%, rgba(91,124,255,.14), transparent 70%),
+   linear-gradient(180deg,var(--bg1),var(--bg0));
+  background-attachment:fixed;font-size:17px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.03) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.03) 2px,transparent 2px);
+  background-size:48px 48px}
+.px{font-family:'Press Start 2P',monospace}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+canvas{image-rendering:pixelated;display:block}
+#app{position:relative;z-index:1;max-width:1232px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:1px}
+.brand .dots{display:flex;gap:4px}
+.brand .dots i{width:10px;height:10px;display:block}
+.brand small{color:var(--mute);font-size:9px}
+.namechip{background:var(--panel);border:2px solid var(--line);padding:7px 12px;font-size:15px}
+.namechip b{color:#ffe066}
+
+.hero{text-align:center;padding:28px 0 8px}
+h1{display:inline-block;font-family:'Press Start 2P';font-size:clamp(30px,7vw,72px);line-height:1.1;
+  background:linear-gradient(90deg,#ffb347 0%,#ffe7b0 22%,#a6e34f 45%,#1fc7c1 62%,#4fc3ff 78%,#b08cff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #1b1240) drop-shadow(0 0 26px rgba(160,140,255,.25))}
+.tagline{margin:18px auto 0;max-width:640px;font-size:20px;color:var(--mute);line-height:1.35}
+.tagline b{color:var(--ink)}
+
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:38px}
+.game{--a:#fff;--b:#fff;--panel:#1c1835;--line:#3a3266;--shadow:#0a0815;--btnInk:#000;--btnEdge:#fff;--btnShadow:#000;
+  position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);
+  background:var(--panel);border:2px solid var(--line);box-shadow:0 6px 0 var(--shadow);padding:18px 20px 20px;
+  transition:transform .12s ease,border-color .12s ease}
+.game:hover,.game:focus-visible{transform:translateY(-4px);border-color:var(--a);outline:none}
+.game:active{transform:translateY(0)}
+.game .subj{font-family:'Press Start 2P';font-size:9px;letter-spacing:1px;color:var(--a)}
+.game .stage{height:190px;margin:12px -20px 6px;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 50% 60%, var(--glow), transparent 62%)}
+.game h2{font-family:'Press Start 2P';font-size:clamp(16px,1.9vw,21px);line-height:1.25;color:var(--b)}
+.game p{margin-top:10px;color:var(--mute);line-height:1.35;flex:1}
+.game p b{color:var(--ink)}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.modes span{font-size:13px;border:2px solid var(--line);padding:3px 8px;color:var(--mute)}
+.modes span.mp{color:var(--a);border-color:var(--a)}
+.stats{display:flex;gap:14px;margin-top:14px;font-size:14px;color:var(--mute);flex-wrap:wrap;min-height:20px}
+.stats b{color:var(--ink)}
+.stats .done{color:var(--a)}
+.play{margin-top:16px;align-self:flex-start;font-family:'Press Start 2P';font-size:11px;padding:12px 16px;
+  background:var(--a);color:var(--btnInk);border:2px solid var(--btnEdge);box-shadow:0 4px 0 var(--btnShadow)}
+
+.ft{--a:#ffa21f;--b:#ffd18a;--panel:#1c1835;--line:#3a3266;--shadow:#0a0815;--glow:rgba(47,227,154,.22);--btnInk:#2a1300;--btnEdge:#ffd18a;--btnShadow:#9a5200}
+.ev{--a:#a6e34f;--b:#c8f58a;--panel:#0f2a27;--line:#245a50;--shadow:#020a09;--glow:rgba(31,199,193,.24);--btnInk:#132600;--btnEdge:#dcff9e;--btnShadow:#4f7a14}
+.ex{--a:#4fc3ff;--b:#a9e2ff;--panel:#0e1538;--line:#2a3a7a;--shadow:#03040f;--glow:rgba(91,124,255,.28);--btnInk:#03203d;--btnEdge:#bfe9ff;--btnShadow:#1a5c9e}
+
+.join{margin-top:34px;background:var(--panel);border:2px solid var(--line);padding:18px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.join h3{font-family:'Press Start 2P';font-size:12px;line-height:1.4}
+.join .hint{color:var(--mute);font-size:15px;margin-top:4px}
+.join .grow{flex:1;min-width:220px}
+.join input{width:150px;background:#0b0918;border:2px solid var(--line);color:var(--ink);padding:10px 12px;font-family:'Press Start 2P';font-size:14px;letter-spacing:3px;text-transform:uppercase}
+.join input:focus{outline:none;border-color:#ffe066}
+.join .subjbtns{display:flex;gap:8px;flex-wrap:wrap}
+.jb{font-family:'Press Start 2P';font-size:9px;padding:11px 12px;border:2px solid;background:transparent}
+.jb.ft{color:#ffa21f;border-color:#ffa21f}.jb.ev{color:#a6e34f;border-color:#a6e34f}.jb.ex{color:#4fc3ff;border-color:#4fc3ff}
+.jb:hover{background:rgba(255,255,255,.06)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:34px}
+.how div{border-left:4px solid var(--line);padding:4px 0 4px 14px;color:var(--mute);line-height:1.4}
+.how b{display:block;font-family:'Press Start 2P';font-size:10px;color:var(--ink);margin-bottom:8px;line-height:1.5}
+
+footer{margin-top:40px;padding-top:18px;border-top:2px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+footer a{color:#ffe066}
+
+@media (max-width:900px){
+  .games,.how{grid-template-columns:1fr}
+  .game .stage{height:160px}
+}
+@media (prefers-reduced-motion:reduce){ .game{transition:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand px"><span class="dots"><i style="background:#ffa21f"></i><i style="background:#a6e34f"></i><i style="background:#4fc3ff"></i></span>GCSE KRILLIAN <small>AQA SCIENCE</small></div>
+    <div class="namechip" id="nameChip" hidden>Playing as <b id="nameOut"></b></div>
+  </header>
+
+  <section class="hero">
+    <h1>GCSE<br>KRILLIAN</h1>
+    <p class="tagline">Three science games for AQA GCSE. Type any right answer you can think of. <b>The rarer it is, the more it scores.</b></p>
+  </section>
+
+  <section class="games" aria-label="Pick a subject">
+    <a class="game ft" href="flame-test/" data-key="ft.v1">
+      <span class="subj">CHEMISTRY</span>
+      <div class="stage"><canvas id="cFt" width="40" height="40" style="width:160px;height:160px"></canvas></div>
+      <h2>FLAME TEST</h2>
+      <p>Bonding, rates, organic and more. <b>The rarer the answer, the brighter it burns.</b></p>
+      <div class="modes"><span>Daily round</span><span>Practice</span><span class="mp">Hot Tube · multiplayer</span></div>
+      <div class="stats"></div>
+      <span class="play">PLAY ▶</span>
+    </a>
+    <a class="game ev" href="evolution/" data-key="ev.v1">
+      <span class="subj">BIOLOGY</span>
+      <div class="stage"><canvas id="cEv" width="40" height="40" style="width:160px;height:160px"></canvas></div>
+      <h2>EVOLUTION</h2>
+      <p>Cells, organisms, homeostasis and ecology. <b>The rarer the answer, the further you evolve.</b></p>
+      <div class="modes"><span>Daily round</span><span>Practice</span><span class="mp">Mitosis · multiplayer</span></div>
+      <div class="stats"></div>
+      <span class="play">PLAY ▶</span>
+    </a>
+    <a class="game ex" href="escape-velocity/" data-key="esc.v1">
+      <span class="subj">PHYSICS</span>
+      <div class="stage"><canvas id="cEx" width="40" height="40" style="width:160px;height:160px"></canvas></div>
+      <h2>ESCAPE VELOCITY</h2>
+      <p>Energy, forces, waves and space. <b>The rarer the answer, the higher you climb.</b></p>
+      <div class="modes"><span>Daily round</span><span>Practice</span><span class="mp">Half-Life · multiplayer</span></div>
+      <div class="stats"></div>
+      <span class="play">PLAY ▶</span>
+    </a>
+  </section>
+
+  <section class="join" aria-label="Join a friend's room">
+    <div class="grow">
+      <h3>GOT A ROOM CODE?</h3>
+      <div class="hint">Type the 5 letters your friend shared, then pick their game.</div>
+    </div>
+    <input id="code" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Room code">
+    <div class="subjbtns">
+      <button class="jb ft" data-go="flame-test/">HOT TUBE</button>
+      <button class="jb ev" data-go="evolution/">MITOSIS</button>
+      <button class="jb ex" data-go="escape-velocity/">HALF-LIFE</button>
+    </div>
+  </section>
+
+  <section class="how">
+    <div><b>1. PICK YOUR SPEC</b>Separate science, Combined Higher or Combined Foundation. Paper 1, Paper 2 or both.</div>
+    <div><b>2. TYPE ANSWERS</b>No multiple choice. Every prompt has lots of right answers, and the ones fewer people find score more.</div>
+    <div><b>3. PLAY TOGETHER</b>Make a room, share the code, and pass the danger round before it blows. Last one standing wins.</div>
+  </section>
+
+  <footer>
+    <span>Made for AQA GCSE Biology, Chemistry, Physics and Combined Science (Trilogy).</span>
+    <span>Doing A Level Chemistry? <a href="https://sikmisk.github.io/Excited-State/">Play Excited State ▶</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // ---------- your progress, read from each game's saved data ----------
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const prev = (s) => { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d - 1)); };
+  let name = "";
+  document.querySelectorAll(".game").forEach((card) => {
+    const me = get(card.dataset.key); const out = card.querySelector(".stats");
+    if (!me) { out.innerHTML = "<span>New game</span>"; return; }
+    if (me.name && !name) name = me.name;
+    const days = new Set(me.days || []); const today = ymd(new Date());
+    let d = days.has(today) ? today : prev(today), streak = 0;
+    while (days.has(d)) { streak++; d = prev(d); }
+    let found = 0; for (const k in me.found || {}) found += (me.found[k] || []).length;
+    const bits = [];
+    bits.push(`<span>🔥 Streak <b>${streak}</b></span>`);
+    bits.push(`<span>Answers found <b>${found}</b></span>`);
+    if (days.has(today)) bits.push(`<span class="done">✓ Daily done</span>`);
+    out.innerHTML = bits.join("");
+  });
+  if (name) { document.getElementById("nameOut").textContent = name; document.getElementById("nameChip").hidden = false; }
+
+  // ---------- join by code ----------
+  const code = document.getElementById("code");
+  code.addEventListener("input", () => { code.value = code.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+  document.querySelectorAll(".jb").forEach((b) => b.addEventListener("click", () => {
+    const c = code.value.trim();
+    if (c.length !== 5) { code.classList.remove("shake"); void code.offsetWidth; code.classList.add("shake"); code.focus(); return; }
+    location.href = b.dataset.go + "?room=" + encodeURIComponent(c);
+  }));
+
+  // ---------- pixel art (40 x 40 grid, scaled up 4x) ----------
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function ctx(id) { const c = document.getElementById(id).getContext("2d"); return { c, r: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); } }; }
+
+  // Chemistry: Bunsen burner with a flame that cycles through flame-test colours
+  const FLAMES = [["#2fe39a", "#c9ffe9"], ["#ffa21f", "#fff1c9"], ["#e8173d", "#ffc2cc"], ["#c58cff", "#f0e2ff"], ["#ff5a2e", "#ffd6c4"]];
+  function drawFt(t) {
+    const { c, r } = ctx("cFt"); c.clearRect(0, 0, 40, 40);
+    // burner
+    r(15, 36, 12, 2, "#555a75"); r(14, 37, 14, 1, "#3c405a"); r(19, 22, 4, 14, "#9aa0bd"); r(19, 22, 1, 14, "#c9cde3"); r(18, 30, 6, 2, "#6c7190"); r(27, 35, 3, 2, "#ff7a2e");
+    const [col, core] = FLAMES[Math.floor(t / 2600) % FLAMES.length];
+    const rows = [[2, 0], [3, 1], [4, 1], [5, 2], [6, 2], [7, 3], [8, 3], [8, 3], [9, 4], [9, 4], [9, 4], [8, 3], [8, 3], [7, 3], [6, 2], [5, 2], [4, 1]];
+    const sway = (i) => Math.round(Math.sin(t / 180 + i * 0.6) * (i < 6 ? 1.2 : 0.4));
+    rows.forEach(([w, cw], i) => {
+      const y = 4 + i + (reduce ? 0 : Math.round(Math.sin(t / 120) * 0.5)); const half = Math.ceil(w / 2); const x = 21 - half + sway(i);
+      r(x, y, w, 1, col); if (i > 6) r(21 - Math.ceil(cw / 2) + sway(i), y, cw, 1, core);
+    });
+    if (!reduce) for (let i = 0; i < 3; i++) { const p = ((t / 900 + i / 3) % 1); r(20 + Math.round(Math.sin(i * 9 + t / 300) * 3), 4 - p * 4 + 2, 1, 1, col); }
+  }
+
+  // Biology: a cell going through mitosis, then splitting into two
+  function cell(r, cx, cy, rad, nuc) {
+    for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) {
+      const d = x * x + y * y;
+      if (d <= rad * rad) r(cx + x, cy + y, 1, 1, d >= (rad - 1.2) * (rad - 1.2) ? "#a6e34f" : "rgba(31,199,193,.35)");
+    }
+    if (nuc) { r(cx - 2, cy - 2, 4, 4, "#ff6fb5"); r(cx - 1, cy - 1, 2, 2, "#ffd0e8"); }
+  }
+  function drawEv(t) {
+    const { r, c } = ctx("cEv"); c.clearRect(0, 0, 40, 40);
+    const ph = reduce ? 0 : (t % 6000) / 6000; // 0..1 loop
+    if (ph < 0.45) { // interphase -> chromosomes line up
+      cell(r, 20, 20, 13, ph < 0.2);
+      if (ph >= 0.2) { const n = 4; for (let i = 0; i < n; i++) { r(19, 13 + i * 4, 1, 3, "#ff6fb5"); r(21, 13 + i * 4, 1, 3, "#ff6fb5"); } }
+      r(14, 31, 1, 1, "#ffe066"); r(26, 9, 1, 1, "#ffe066"); r(9, 18, 1, 1, "#ffe066");
+    } else if (ph < 0.7) { // pinching in
+      const s = (ph - 0.45) / 0.25; const off = Math.round(s * 5);
+      cell(r, 20 - off, 20, 12, false); cell(r, 20 + off, 20, 12, false);
+      for (let i = 0; i < 4; i++) { r(14 - off, 13 + i * 4, 1, 3, "#ff6fb5"); r(26 + off, 13 + i * 4, 1, 3, "#ff6fb5"); }
+    } else { // two daughter cells
+      const s = Math.min(1, (ph - 0.7) / 0.1);
+      cell(r, 12 - Math.round(s), 20, 9, true); cell(r, 28 + Math.round(s), 20, 9, true);
+    }
+  }
+
+  // Physics: rocket climbing past stars
+  const STARS = Array.from({ length: 22 }, (_, i) => [(i * 37) % 40, (i * 23) % 40, i % 3]);
+  function drawEx(t) {
+    const { r, c } = ctx("cEx"); c.clearRect(0, 0, 40, 40);
+    for (const [x, y, k] of STARS) { const yy = (y + (reduce ? 0 : t / (60 + k * 40))) % 40; r(x, yy, 1, k === 0 ? 2 : 1, k === 2 ? "#e45cff" : "#d9f3ff"); }
+    const bob = reduce ? 0 : Math.round(Math.sin(t / 400));
+    const x = 17, y = 5 + bob;
+    r(x + 2, y, 2, 1, "#eef3ff"); r(x + 1, y + 1, 4, 2, "#eef3ff"); r(x, y + 3, 6, 13, "#eef3ff"); r(x + 4, y + 3, 2, 13, "#b9c3e6");
+    r(x + 2, y + 6, 2, 3, "#4fc3ff"); r(x - 2, y + 12, 2, 5, "#e8173d"); r(x + 6, y + 12, 2, 5, "#e8173d"); r(x + 1, y + 16, 4, 2, "#6c7190");
+    const fl = reduce ? 4 : 3 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < fl; i++) r(x + 1 + (i % 2), y + 18 + i, 4 - (i % 2) * 2, 1, i < 2 ? "#fff1c9" : i < 4 ? "#ff9a3c" : "#e8173d");
+  }
+
+  function frame(t) { drawFt(t); drawEv(t); drawEx(t); if (!reduce) requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
