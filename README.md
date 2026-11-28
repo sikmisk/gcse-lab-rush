@@ -141,4 +141,4 @@ If it still says **peer-to-peer**, the page you're looking at is an old copy: wa
 
 # Licence
 
-© 2026 Shehroze. All rights reserved. This is not open source: the code, questions and artwork may not be copied, reused or redistributed without permission. See [LICENSE](LICENSE).
+© 2026 Sikmisk Labs. All rights reserved. This is not open source: the code, questions and artwork may not be copied, reused or redistributed without permission. See [LICENSE](LICENSE).
