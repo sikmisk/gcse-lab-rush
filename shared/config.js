@@ -1,5 +1,5 @@
 // =====================================================================
-// GCSE Krillian: site settings
+// GCSE Lab Rush: site settings
 //
 // This is the ONLY file you need to edit to turn on Supabase for
 // online multiplayer (Hot Tube, Mitosis, Half-Life).

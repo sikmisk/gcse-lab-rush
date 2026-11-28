@@ -1,4 +1,4 @@
-# GCSE Krillian
+# GCSE Lab Rush
 
 Three AQA GCSE science quiz games on one website:
 
@@ -25,14 +25,14 @@ You already did this once for Excited State, so it will feel familiar.
 ### 1. Make a new repository
 
 1. Go to [github.com/new](https://github.com/new) and sign in as **sikmisk**.
-2. **Repository name:** `gcse-krillian` (this becomes part of the web address).
+2. **Repository name:** `gcse-lab-rush` (this becomes part of the web address).
 3. Choose **Public**. GitHub Pages is free only for public repositories.
 4. Leave "Add a README file" **unticked** (this folder already has one).
 5. Press **Create repository**.
 
 ### 2. Upload the files
 
-1. Unzip `gcse-krillian-site.zip` on your computer. You should see `index.html`, `README.md` and the folders `flame-test`, `evolution`, `escape-velocity` and `shared`.
+1. Unzip `gcse-lab-rush-site.zip` on your computer. You should see `index.html`, `README.md` and the folders `flame-test`, `evolution`, `escape-velocity` and `shared`.
 2. On your new repository's page, click the link **uploading an existing file**.
 3. Open the unzipped folder, select **everything inside it** (not the folder itself) and drag it onto the GitHub page. `index.html` must end up at the top level of the repository, not inside another folder.
 4. Wait for every file to finish uploading, then press **Commit changes** at the bottom.
@@ -44,11 +44,11 @@ Check: the repository's main page should list `index.html`, `README.md`, `flame-
 1. In the repository, open **Settings** (top bar), then **Pages** (left menu).
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 3. Set **Branch** to `main` and the folder to `/ (root)`, then press **Save**.
-4. Wait 1 to 2 minutes and refresh the Pages settings. A box appears saying **Your site is live at** `https://sikmisk.github.io/gcse-krillian/`.
+4. Wait 1 to 2 minutes and refresh the Pages settings. A box appears saying **Your site is live at** `https://sikmisk.github.io/gcse-lab-rush/`.
 
 ### 4. Test it
 
-1. Open `https://sikmisk.github.io/gcse-krillian/`. You should see the landing page with the three games.
+1. Open `https://sikmisk.github.io/gcse-lab-rush/`. You should see the landing page with the three games.
 2. Click each game and check it loads. The **◀ All subjects** button in each game takes you back.
 3. Try multiplayer: on one device press **create a room** in any game, then on another device open the same game and type the code. When the room opens, its status line says **peer-to-peer** (or **online server** once Part 2 is done).
 
@@ -63,7 +63,7 @@ Supabase gives the games a free "relay" server so players' browsers don't need t
 1. Go to [supabase.com](https://supabase.com) and press **Start your project**. Sign in with **GitHub** (easiest).
 2. If asked, create an organization (any name, **Free** plan).
 3. Press **New project** and fill in:
-   - **Name:** `gcse-krillian`
+   - **Name:** `gcse-lab-rush`
    - **Database password:** press **Generate a password** and save it in your password manager. The games never use it, but Supabase asks for it.
    - **Region:** **West EU (London)**, or whichever is closest to your players.
 4. Press **Create new project** and wait about 2 minutes while it sets up.
@@ -78,7 +78,7 @@ Do **not** copy the key called **service_role** or **secret**. That one gives fu
 
 ### 3. Paste them into `shared/config.js`
 
-1. On GitHub, open your `gcse-krillian` repository, click the `shared` folder, then `config.js`.
+1. On GitHub, open your `gcse-lab-rush` repository, click the `shared` folder, then `config.js`.
 2. Press the **pencil icon** (Edit this file).
 3. Paste between the quotes, so it looks like this (with your own values):
 
@@ -112,7 +112,7 @@ If it still says **peer-to-peer**, the page you're looking at is an old copy: wa
 
 **Same-device testing.** Add `?net=local` to a game's address (for example `.../flame-test/?net=local`) to test multiplayer with several tabs on one computer, with no internet needed.
 
-**Joining from the landing page.** Players can type a room code on the landing page and pick the game. You can also share a direct link: `https://sikmisk.github.io/gcse-krillian/flame-test/?room=ABCDE`.
+**Joining from the landing page.** Players can type a room code on the landing page and pick the game. You can also share a direct link: `https://sikmisk.github.io/gcse-lab-rush/flame-test/?room=ABCDE`.
 
 **Updating the games later.** Edit a file on GitHub (pencil icon) and commit, or upload a replacement file with **Add file > Upload files**. The site updates within a couple of minutes.
 

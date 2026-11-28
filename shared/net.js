@@ -1,5 +1,5 @@
 // =====================================================================
-// GCSE Krillian: shared multiplayer transport for all three games.
+// GCSE Lab Rush: shared multiplayer transport for all three games.
 //
 // Every game is host-authoritative: the host's browser runs the game and
 // relays state. This file only moves messages between the host and the
@@ -122,7 +122,7 @@
     const fail = (why) => {
       if (open || closed) return;
       if (ch) { try { sb().removeChannel(ch); } catch (e) {} ch = null; }
-      if (fallback) { console.warn("[Krillian] Supabase unavailable (" + why + "), falling back to peer-to-peer."); inner = fallback(); }
+      if (fallback) { console.warn("[Lab Rush] Supabase unavailable (" + why + "), falling back to peer-to-peer."); inner = fallback(); }
       else h.onError(why);
     };
     loadSupabase().then(() => {
@@ -167,7 +167,7 @@
     const fail = (why) => {
       if (open || closed) return;
       if (ch) { try { sb().removeChannel(ch); } catch (e) {} ch = null; }
-      if (fallback && why !== "notfound") { console.warn("[Krillian] Supabase unavailable (" + why + "), falling back to peer-to-peer."); inner = fallback(); }
+      if (fallback && why !== "notfound") { console.warn("[Lab Rush] Supabase unavailable (" + why + "), falling back to peer-to-peer."); inner = fallback(); }
       else h.onError(why);
     };
     loadSupabase().then(() => {
