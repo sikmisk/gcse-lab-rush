@@ -357,11 +357,11 @@ $("#paperOpts").addEventListener("click", (e) => { const b = e.target.closest(".
 })();
 
 // ---------- name modal ----------
-function askName(then) {
+function askName(then, opts = {}) {
   const wrap = document.createElement("div");
   wrap.style.cssText = "position:fixed;inset:0;background:rgba(5,4,12,.75);display:grid;place-items:center;z-index:30;padding:16px";
   wrap.innerHTML = `<div class="card" style="max-width:420px;width:100%"><h2>YOUR NAME</h2><p>Shown to other players in Mitosis.</p>
-    <input class="answer" maxlength="16" style="margin-top:12px;font-size:20px" value="${esc(ME.name)}" placeholder="e.g. Sam">
+    <input class="answer" maxlength="16" style="margin-top:12px;font-size:20px" value="${opts.blank ? "" : esc(ME.name)}" placeholder="e.g. Sam">
     <div class="actions" style="margin-top:14px"><button class="btn orange">SAVE</button><button class="btn ghost">CANCEL</button></div></div>`;
   document.body.appendChild(wrap);
   const inp = $("input", wrap); inp.focus(); inp.select();
@@ -828,9 +828,10 @@ function leaveHT(silent) {
   HT.net = null; HT.role = null; HT.S = null; HT.host = null; resetHTView();
   show("home");
 }
-function createRoom(attempt = 0) {
+// Multiplayer always asks for a fresh name (empty box) before creating or joining a room.
+function createRoom(attempt = 0, named = false) {
   if (NET_MODE === "none") return toast("The multiplayer server didn't load. Check your connection and refresh.", 3500);
-  if (!ME.name) return askName(() => createRoom());
+  if (!named) return askName(() => createRoom(attempt, true), { blank: true });
   resetHTView();
   const code = newCode();
   HT.role = "host"; HT.myId = "host";
@@ -842,16 +843,16 @@ function createRoom(attempt = 0) {
     onMsg: (id, msg) => hostHandle(id, msg),
     onLeave: (id) => hostLeave(id),
     onError: (err) => {
-      if (err === "taken" && attempt < 3) { HT.net.close(); return createRoom(attempt + 1); }
+      if (err === "taken" && attempt < 3) { HT.net.close(); return createRoom(attempt + 1, true); }
       $("#netStatus").textContent = "Couldn't reach the multiplayer server (" + err + "). Check your connection and try again.";
     },
   });
 }
-function joinRoom(code) {
+function joinRoom(code, named = false) {
   if (NET_MODE === "none") return toast("The multiplayer server didn't load. Check your connection and refresh.", 3500);
   code = code.toUpperCase().replace(/[^A-Z]/g, "");
   if (code.length !== 5) { const i = $("#joinCode"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); toast("Room codes are 5 letters."); return; }
-  if (!ME.name) return askName(() => joinRoom(code));
+  if (!named) return askName(() => joinRoom(code, true), { blank: true });
   resetHTView();
   HT.role = "client"; HT.S = null;
   show("hot");
