@@ -329,8 +329,10 @@ function decaySound() {
 // ---------- persistent profile ----------
 const DEF = { name: "", track: "S", paper: "M", found: {}, daily: {}, days: [], best: -1, pracTimer: false, lives: 3, sound: true };
 let ME = Object.assign({}, DEF, store.get("esc.v1", {}));
-if (!ME.name && window.KrillianName) ME.name = window.KrillianName();
-const save = () => store.set("esc.v1", ME);
+// Names are not remembered between visits: multiplayer asks for one every time.
+ME.name = "";
+const save = () => { const d = Object.assign({}, ME); delete d.name; store.set("esc.v1", d); };
+if (store.get("esc.v1", {}).name) save(); // clear a name saved by an older version
 function markFound(qid, idx) { const f = (ME.found[qid] = ME.found[qid] || []); if (!f.includes(idx)) f.push(idx); }
 function streak() {
   const days = new Set(ME.days); let d = todayStr(); if (!days.has(d)) d = addDays(d, -1); let n = 0;
