@@ -703,7 +703,7 @@ let lastHeatSent = 0;
 // someone answers correctly, so the centre object cools right back down.
 function hostResetFuse() {
   const H = HT.host;
-  H.fuseLen = 8000 + Math.random() * 10000; H.roundStart = Date.now(); H.fuseEnd = H.roundStart + H.fuseLen;
+  H.fuseLen = 15000; H.roundStart = Date.now(); H.fuseEnd = H.roundStart + H.fuseLen;
   HT.heat = 0; lastHeatSent = H.roundStart;
   HT.net && HT.net.broadcast({ type: "heat", h: 0 });
 }
