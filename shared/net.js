@@ -213,11 +213,4 @@
 
   window.KrillianNet = { mode, host, client, label: (preview) => MODE_LABEL[mode(preview)] };
 
-  // Share the player's name between the three games (same website = same storage).
-  window.KrillianName = function () {
-    for (const k of ["ft.v1", "ev.v1", "esc.v1"]) {
-      try { const v = JSON.parse(localStorage.getItem(k) || "{}"); if (v && v.name) return v.name; } catch (e) {}
-    }
-    return "";
-  };
 })();

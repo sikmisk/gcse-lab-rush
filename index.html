@@ -38,8 +38,6 @@ canvas{image-rendering:pixelated;display:block}
 .brand .dots{display:flex;gap:4px}
 .brand .dots i{width:10px;height:10px;display:block}
 .brand small{color:var(--mute);font-size:9px}
-.namechip{background:var(--panel);border:2px solid var(--line);padding:7px 12px;font-size:15px}
-.namechip b{color:#ffe066}
 
 .hero{text-align:center;padding:28px 0 8px}
 h1{display:inline-block;font-family:'Press Start 2P';font-size:clamp(30px,7vw,72px);line-height:1.1;
@@ -123,7 +121,6 @@ footer a{color:#ffe066}
 <div id="app">
   <header class="top">
     <div class="brand px"><span class="dots"><i style="background:#ffa21f"></i><i style="background:#a6e34f"></i><i style="background:#4fc3ff"></i></span>GCSE LAB RUSH <small>AQA SCIENCE</small></div>
-    <div class="namechip" id="nameChip" hidden>Playing as <b id="nameOut"></b></div>
   </header>
 
   <section class="hero">
@@ -203,11 +200,9 @@ footer a{color:#ffe066}
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
   const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const prev = (s) => { const [y, m, d] = s.split("-").map(Number); return ymd(new Date(y, m - 1, d - 1)); };
-  let name = "";
   document.querySelectorAll(".game").forEach((card) => {
     const me = get(card.dataset.key); const out = card.querySelector(".stats");
     if (!me) { out.innerHTML = "<span>New game</span>"; return; }
-    if (me.name && !name) name = me.name;
     const days = new Set(me.days || []); const today = ymd(new Date());
     let d = days.has(today) ? today : prev(today), streak = 0;
     while (days.has(d)) { streak++; d = prev(d); }
@@ -218,7 +213,8 @@ footer a{color:#ffe066}
     if (days.has(today)) bits.push(`<span class="done">✓ Daily done</span>`);
     out.innerHTML = bits.join("");
   });
-  if (name) { document.getElementById("nameOut").textContent = name; document.getElementById("nameChip").hidden = false; }
+  // Names are no longer remembered (multiplayer asks every time), so clear any saved by an older version.
+  for (const k of ["ft.v1", "ev.v1", "esc.v1"]) { const v = get(k); if (v && v.name) { delete v.name; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } }
 
   // ---------- join by code ----------
   const code = document.getElementById("code");
