@@ -615,11 +615,19 @@ function hostStart() {
 function hostNewRound() {
   const S = HT.S, H = HT.host;
   S.phase = "playing"; S.round++; S.qid = pickPrompt(); S.used = [];
-  H.fuseLen = 11000 + Math.random() * 16000; H.roundStart = Date.now(); H.fuseEnd = H.roundStart + H.fuseLen;
+  hostResetFuse();
   event("round", { holder: S.holder });
   hostBroadcast();
 }
 let lastHeatSent = 0;
+// Each holder gets a fresh fuse: it restarts when a round begins and every time
+// someone answers correctly, so the centre object cools right back down.
+function hostResetFuse() {
+  const H = HT.host;
+  H.fuseLen = 8000 + Math.random() * 10000; H.roundStart = Date.now(); H.fuseEnd = H.roundStart + H.fuseLen;
+  HT.heat = 0; lastHeatSent = H.roundStart;
+  HT.net && HT.net.broadcast({ type: "heat", h: 0 });
+}
 function hostTick() {
   const S = HT.S, H = HT.host; if (!S || S.phase !== "playing") return;
   const now = Date.now();
@@ -661,6 +669,7 @@ function hostHandle(id, msg) {
     if (a.tier >= 3 && p && p.lives < S.lives) { p.lives++; life = true; }
     event("pass", { id, idx, tier: a.tier, life, label: a.label });
     S.holder = nextAlive(id);
+    hostResetFuse();
     if (S.used.length >= q.answers.length) { S.qid = pickPrompt(); S.used = []; event("swap", { id }); }
     hostBroadcast();
   }
