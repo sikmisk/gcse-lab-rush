@@ -541,7 +541,7 @@ function addPlayer(id, name) {
   const used = new Set(S.players.map((p) => p.color));
   const color = COLORS.find((c) => !used.has(c)) || COLORS[S.players.length % COLORS.length];
   const late = S.phase !== "lobby";
-  S.players.push({ id, name: String(name || "Player").slice(0, 16), color, lives: late ? 0 : S.lives, out: late });
+  S.players.push({ id, name: String(name || "Player").slice(0, 16), color, lives: late ? 0 : S.lives, out: late, pts: 0 });
 }
 function alive() { return HT.S.players.filter((p) => !p.out); }
 function nextAlive(fromId) {
@@ -562,7 +562,7 @@ function hostBroadcast() { HT.net && HT.net.broadcast({ type: "state", s: HT.S }
 function hostStart() {
   const S = HT.S;
   if (S.players.length < 2) return;
-  S.players.forEach((p) => { p.lives = S.lives; p.out = false; });
+  S.players.forEach((p) => { p.lives = S.lives; p.out = false; p.pts = 0; });
   S.winner = null; S.round = 0;
   S.holder = S.players[Math.floor(Math.random() * S.players.length)].id;
   hostNewRound();
@@ -622,9 +622,10 @@ function hostHandle(id, msg) {
     if (S.used.some((u) => u.idx === idx)) { reply(id, { type: "verdict", ok: false, why: "dupe", text: q.answers[idx].label }); return; }
     const a = q.answers[idx]; const p = S.players.find((x) => x.id === id);
     S.used.push({ idx, by: id });
+    const gain = TIERS[a.tier].pts; if (p) p.pts = (p.pts || 0) + gain;
     let life = false;
     if (a.tier >= 3 && p && p.lives < S.lives) { p.lives++; life = true; }
-    event("pass", { id, idx, tier: a.tier, life, label: a.label });
+    event("pass", { id, idx, tier: a.tier, life, label: a.label, gain });
     S.holder = nextAlive(id);
     hostResetFuse();
     if (S.used.length >= q.answers.length) { S.qid = pickPrompt(); S.used = []; event("swap", { id }); }
@@ -703,14 +704,21 @@ function renderHT() {
   const ring = $("#ring");
   const ids = S.players.map((p) => p.id);
   for (const id in HT.seats) if (!ids.includes(id)) { HT.seats[id].remove(); delete HT.seats[id]; }
+  // points gauge scale: the leader fills the bar (at least 10 pts so early bars start small)
+  const topPts = Math.max(0, ...S.players.map((p) => p.pts || 0));
+  const gaugeMax = Math.max(10, topPts);
   S.players.forEach((p, i) => {
     let seat = HT.seats[p.id];
-    if (!seat) { seat = document.createElement("div"); seat.className = "seat"; seat.innerHTML = `<canvas width="54" height="54"></canvas><div class="nm"></div><div class="hearts"></div>`; ring.appendChild(seat); HT.seats[p.id] = seat; }
-    const a = -Math.PI / 2 + (i * Math.PI * 2) / S.players.length;
+    if (!seat) { seat = document.createElement("div"); seat.className = "seat"; seat.innerHTML = `<div class="pm" title="Points"><div class="pmbar"><i></i></div><b>0</b></div><canvas width="54" height="54"></canvas><div class="nm"></div><div class="hearts"></div>`; ring.appendChild(seat); HT.seats[p.id] = seat; }
+    // the tube is tall, so with an even number of players rotate the ring so nobody sits right above or below it
+    const a = -Math.PI / 2 + (S.players.length % 2 ? 0 : Math.PI / S.players.length) + (i * Math.PI * 2) / S.players.length;
     seat.style.left = 50 + Math.cos(a) * 38 + "%"; seat.style.top = 50 + Math.sin(a) * 36 + "%";
     const holder = S.holder === p.id && S.phase !== "over";
     seat.classList.toggle("holder", holder); seat.classList.toggle("out", p.out);
     $(".nm", seat).textContent = p.name + (p.id === HT.myId ? " (you)" : "");
+    const pts = p.pts || 0;
+    $(".pmbar i", seat).style.width = (pts / gaugeMax) * 100 + "%"; $(".pmbar i", seat).style.background = p.color;
+    $(".pm b", seat).textContent = pts; $(".pm", seat).classList.toggle("lead", pts > 0 && pts === topPts);
     $(".hearts", seat).innerHTML = Array.from({ length: S.lives }, (_, k) => `<span style="color:${k < p.lives ? "#e8173d" : "#3a3266"}">♥</span>`).join("");
     drawBeaker($("canvas", seat), p.color, { out: p.out, holder, worried: holder && (HT.heat || 0) > 0.6 });
     if (!holder) { const t = $(".typing", seat); if (t) t.style.display = "none"; }
@@ -728,7 +736,8 @@ function renderHT() {
     HT.lastEvent = S.ev.n; const ev = S.ev; const who = (id) => { const p = S.players.find((x) => x.id === id); return p ? (id === HT.myId ? "You" : p.name) : "Someone"; };
     if (ev.kind === "pass") {
       const t = TIERS[ev.tier];
-      $("#htFlash").innerHTML = `<span style="color:${t.color}">${esc(who(ev.id))}: ${esc(ev.label)} (${t.name})${ev.life ? " · +1 ♥" : ""}</span>`;
+      $("#htFlash").innerHTML = `<span style="color:${t.color}">${esc(who(ev.id))}: ${esc(ev.label)} (${t.name}) · +${ev.gain || t.pts}${ev.life ? " · +1 ♥" : ""}</span>`;
+      const ps = HT.seats[ev.id]; if (ps) { const pop = document.createElement("div"); pop.className = "ptpop"; pop.style.color = t.color; pop.textContent = "+" + (ev.gain || t.pts); ps.appendChild(pop); setTimeout(() => pop.remove(), 1200); }
       if (ev.id === HT.myId) inp.value = "";
       if (ev.life) toast(`${who(ev.id)} won a heart back with a ${t.name} answer!`);
     } else if (ev.kind === "boil") {
@@ -743,6 +752,8 @@ function renderHT() {
   if (S.phase === "over") {
     const w = S.players.find((p) => p.id === S.winner);
     $("#htWinner").textContent = w ? `🏆 ${w.id === HT.myId ? "YOU WIN!" : w.name.toUpperCase() + " WINS!"}` : "GAME OVER";
+    const ranked = S.players.slice().sort((x, y) => (y.pts || 0) - (x.pts || 0));
+    $("#htPoints").innerHTML = "POINTS: " + ranked.map((p, k) => `${k === 0 && (p.pts || 0) > 0 ? "⭐ " : ""}<span style="color:${p.color}">${esc(p.name)}</span> ${p.pts || 0}`).join(" · ");
     $("#rematchBtn").classList.toggle("hidden", !isHost);
     inp.placeholder = "Game over";
   }
@@ -761,7 +772,7 @@ $("#htTrack").addEventListener("click", (e) => { const b = e.target.closest(".op
 $("#htPaper").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (!b || HT.role !== "host" || HT.S.phase !== "lobby") return; HT.S.paper = b.dataset.paper; hostBroadcast(); });
 $("#htLives").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (!b || HT.role !== "host" || HT.S.phase !== "lobby") return; HT.S.lives = +b.dataset.lives; ME.lives = HT.S.lives; save(); hostBroadcast(); });
 $("#startBtn").onclick = () => { if (HT.role === "host") hostStart(); };
-$("#rematchBtn").onclick = () => { if (HT.role !== "host") return; const S = HT.S; S.phase = "lobby"; S.players.forEach((p) => { p.lives = S.lives; p.out = false; }); for (const id in HT.seats) { HT.seats[id].remove(); delete HT.seats[id]; } hostBroadcast(); };
+$("#rematchBtn").onclick = () => { if (HT.role !== "host") return; const S = HT.S; S.phase = "lobby"; S.players.forEach((p) => { p.lives = S.lives; p.out = false; p.pts = 0; }); for (const id in HT.seats) { HT.seats[id].remove(); delete HT.seats[id]; } hostBroadcast(); };
 $("#leaveBtn").onclick = () => leaveHT(false);
 
 function resetHTView() {

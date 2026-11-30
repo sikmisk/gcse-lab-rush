@@ -176,8 +176,15 @@ h1.title{font-family:'Press Start 2P';font-size:clamp(28px,7.4vw,60px);line-heig
 .ringwrap{position:relative;width:100%;aspect-ratio:1/0.82;max-height:70vh;background:rgba(3,4,15,.4);border:2px solid var(--line)}
 .cps{position:absolute;left:10px;top:8px;font-family:'Press Start 2P';font-size:9px;color:var(--na);z-index:2}
 .ringwrap canvas#nucleus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:120px;text-align:center;transition:filter .2s}
+.seat{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:120px;text-align:center;transition:filter .2s}
 .seat canvas{display:block}
+.seat .pm{display:flex;align-items:center;gap:6px;width:96px;font-size:14px}
+.seat .pmbar{flex:1;height:11px;background:var(--bg0);border:2px solid var(--line);overflow:hidden}
+.seat .pmbar i{display:block;height:100%;width:0;transition:width .4s ease-out}
+.seat .pm b{min-width:18px;text-align:right;font-weight:normal}
+.seat .pm.lead b{color:#ffe066}
+.seat .ptpop{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:18px;pointer-events:none;animation:ptpop 1.2s ease-out forwards;text-shadow:0 2px 0 #000}
+@keyframes ptpop{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-30px)}}
 .seat .nm{font-size:15px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat .hearts{font-size:13px;letter-spacing:2px}
 .seat.holder .nm{color:#ffe066}
@@ -219,7 +226,7 @@ h1.title{font-family:'Press Start 2P';font-size:clamp(28px,7.4vw,60px);line-heig
   .tier .pts{font-size:11px}
   .tier .el{font-size:6px;letter-spacing:-.5px}
   .answer{font-size:20px}
-  .seat{width:84px}.seat canvas{width:42px;height:auto}.seat .nm{font-size:13px;max-width:84px}
+  .seat{width:84px}.seat .pm{width:66px;font-size:12px}.seat canvas{width:42px;height:auto}.seat .nm{font-size:13px;max-width:84px}
   .ticker{display:none}
 }
 .home-link{text-decoration:none;color:var(--ink)}
@@ -393,6 +400,7 @@ h1.title{font-family:'Press Start 2P';font-size:clamp(28px,7.4vw,60px);line-heig
         <div class="used" id="htUsed"></div>
         <div id="htOver" class="card hidden">
           <h2 id="htWinner"></h2>
+          <div id="htPoints" style="margin-top:8px;font-size:16px"></div>
           <div class="actions" style="margin-top:12px"><button class="btn red" id="rematchBtn">REMATCH</button></div>
         </div>
       </div>
